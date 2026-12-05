@@ -92,7 +92,7 @@ export const POST: APIRoute = async (context) => {
 
     // 2. Odczyt adresu Webhooka Make.com (obsługa Cloudflare Pages locals + env lokalnego)
     const DEFAULT_MAKE_WEBHOOK_URL =
-      'https://hook.eu1.make.com/96pm3uvdsfog0zckk47awyzaaaxlk77n';
+      'https://hook.eu1.make.com/2v3w88yo8p7ucd29j3ys9o1fc57fwwx1';
 
     const cfEnv =
       (context.locals as any)?.runtime?.env ||

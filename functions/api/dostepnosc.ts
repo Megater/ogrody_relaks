@@ -3,7 +3,7 @@ export async function onRequestGet(context: any) {
 
   try {
     const DEFAULT_GAS_CALENDAR_URL =
-      'https://script.google.com/macros/s/AKfycbz8xkJQIayN_rIY2u4zR-VD6bUAvjWenjERVs9TsC9l3LlRZQDugsiLUH1z_rNJ_ZEDVg/exec';
+      'https://script.google.com/macros/s/AKfycbz2Y5U1tRCn4FhbBZQ6yC3uGnRhsVrv0AknWMX6oGNzJKm-49CryizeY2T9a_UKAB3P2g/exec';
 
     const gasCalendarUrl =
       env?.GAS_CALENDAR_URL ||
