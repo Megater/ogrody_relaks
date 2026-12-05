@@ -1,0 +1,82 @@
+---
+import { getImage } from 'astro:assets';
+import defaultOgPhoto from '../assets/images/Kamil_title_photo.jpg';
+
+interface Props {
+  title: string;
+  description: string;
+  ogImage?: string;
+}
+
+const { title, description, ogImage } = Astro.props;
+
+const SITE_ORIGIN = 'https://ogrody-relaks.pl';
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? SITE_ORIGIN).href;
+
+const generatedOg = await getImage({
+  src: defaultOgPhoto,
+  width: 1200,
+  height: 630,
+  format: 'jpeg',
+  quality: 85,
+});
+
+const absoluteOgImage = new URL(ogImage || generatedOg.src, SITE_ORIGIN).href;
+
+const localBusinessSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: 'Ogrody Relaks',
+  description,
+  url: SITE_ORIGIN,
+  image: absoluteOgImage,
+  telephone: '+48535262302',
+  email: 'kamilogrody.kontakt@gmail.com',
+  priceRange: '$$',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Pniewy',
+    addressRegion: 'mazowieckie',
+    addressCountry: 'PL',
+  },
+  areaServed: [
+    { '@type': 'Place', name: 'Pniewy' },
+    { '@type': 'Place', name: 'Tarczyn' },
+    { '@type': 'Place', name: 'Grójec' },
+    { '@type': 'Place', name: 'Piaseczno' },
+    { '@type': 'Place', name: 'Warszawa i okolice' },
+  ],
+};
+---
+
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=5" />
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=5" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5" />
+<link rel="shortcut icon" href="/favicon.ico?v=5" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=5" />
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#0c2b20" />
+<link rel="canonical" href={canonicalUrl} />
+
+<!-- Open Graph / Social Media -->
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="pl_PL" />
+<meta property="og:site_name" content="Ogrody Relaks" />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={absoluteOgImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={absoluteOgImage} />
+
+<!-- Dane strukturalne LocalBusiness (JSON-LD) -->
+<script type="application/ld+json" set:html={JSON.stringify(localBusinessSchema)} />

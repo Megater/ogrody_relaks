@@ -2,17 +2,20 @@
 import NavbarDesktop from '../components/Navbars/NavbarDesktop.astro';
 import NavbarMobile from '../components/Navbars/NavbarMobile.astro';
 import Footer from '../components/footer.astro';
+import SeoHead from '../components/SeoHead.astro';
 
 interface Props {
     title?: string;
     description?: string;
     preloadImage?: string;
+    ogImage?: string;
 }
 
 const {
     title = "Ogrody Relaks - Kompleksowa pielęgnacja i zakładanie ogrodów",
     description = "Profesjonalne usługi ogrodnicze – Rejony pod Warszawą i okolice (Pniewy, Tarczyn, Grójec). Pielęgnacja trawników, porządkowanie działek, zakładanie ogrodów, instalacje nawadniania i całoroczna opieka nad zielenią.",
-    preloadImage
+    preloadImage,
+    ogImage
 } = Astro.props;
 ---
 <!doctype html>
@@ -20,28 +23,12 @@ const {
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=5" />
-        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=5" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5" />
-        <link rel="shortcut icon" href="/favicon.ico?v=5" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=5" />
         <meta name="generator" content={Astro.generator} />
-        
-        <title>{title}</title>
-        <meta name="description" content={description} />
-        <meta name="robots" content="index, follow" />
-        <meta name="theme-color" content="#0c2b20" />
-        <link rel="canonical" href={Astro.url.href} />
+        <SeoHead title={title} description={description} ogImage={ogImage} />
 
         {preloadImage && (
             <link rel="preload" as="image" href={preloadImage} media="(max-width: 768px)" fetchpriority="high" type="image/webp" />
         )}
-
-        <!-- Open Graph / Social Media -->
-        <meta property="og:title" content={title} />
-        <meta property="og:description" content={description} />
-        <meta property="og:type" content="website" />
-        <meta property="og:locale" content="pl_PL" />
 
         <!-- Niezakłócające renderowania ładowanie czcionek Google Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com" />
