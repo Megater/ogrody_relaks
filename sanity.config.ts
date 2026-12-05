@@ -7,7 +7,7 @@ import { opiniaType } from './src/sanity/schemaTypes/opinia';
 export default defineConfig({
   name: 'default',
   title: 'Ogrody Relaks - CMS',
-  projectId: '9qf0gufo',
+  projectId: '7ecsyg4k',
   dataset: 'production',
   plugins: [structureTool()],
   schema: {

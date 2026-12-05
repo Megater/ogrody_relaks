@@ -9,7 +9,7 @@ export default defineConfig({
   adapter: cloudflare(),
   integrations: [
     sanity({
-      projectId: '9qf0gufo',
+      projectId: '7ecsyg4k',
       dataset: 'production',
       useCdn: false,
       studioBasePath: '/studio',

@@ -120,7 +120,7 @@ export const POST: APIRoute = async (context) => {
       cfEnv?.SANITY_PROJECT_ID ||
       import.meta.env.SANITY_PROJECT_ID ||
       (typeof process !== 'undefined' ? process.env?.SANITY_PROJECT_ID : undefined) ||
-      '9qf0gufo';
+      '7ecsyg4k';
 
     const dataset =
       cfEnv?.SANITY_DATASET ||
