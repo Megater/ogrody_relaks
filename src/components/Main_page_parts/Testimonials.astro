@@ -1,9 +1,6 @@
 ---
 import { sanityClient } from 'sanity:client';
 
-// Link do wizytówki Google Maps
-const googleMapsUrl = "https://g.page/r/TWÓJ_LINK_DO_OPINII/review";
-
 // 1. ZAPYTANIE GROQ: Pobieramy tylko zatwierdzone opinie (approved == true) posortowane od najnowszych
 let sanityOpinie: any[] = [];
 try {
@@ -115,14 +112,14 @@ const allReviews = mappedSanityReviews.length >= 4
             <span>Dodaj opinię</span>
           </button>
 
-          <!-- Strzałki z projektu (link do Google) -->
+          <!-- Strzałki nawigacji karuzeli -->
           <div class="arrows-container">
-            <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" class="arrow-btn arrow-prev" aria-label="Zobacz na Google">
+            <button type="button" id="testimonialsPrevBtn" class="arrow-btn arrow-prev" aria-label="Przewiń opinie wstecz">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-            </a>
-            <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" class="arrow-btn arrow-next" aria-label="Napisz opinię na Google">
+            </button>
+            <button type="button" id="testimonialsNextBtn" class="arrow-btn arrow-next" aria-label="Przewiń opinie dalej">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            </a>
+            </button>
           </div>
         </div>
       </div>
@@ -202,7 +199,8 @@ const allReviews = mappedSanityReviews.length >= 4
                       <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
                     </svg>
                   ))}
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="verified-icon" title="Zweryfikowana">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="verified-icon" aria-label="Zweryfikowana">
+                    <title>Zweryfikowana</title>
                     <circle cx="12" cy="12" r="10" fill="#3B82F6"/>
                     <path d="M8 12L11 15L16 9" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
@@ -491,8 +489,14 @@ const allReviews = mappedSanityReviews.length >= 4
     align-items: center;
     justify-content: center;
     text-decoration: none;
-    transition: all 0.3s ease;
+    transition: background-color 0.25s ease, transform 0.15s ease;
     border: 1px solid #e5e7eb;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .arrow-btn:active {
+    transform: scale(0.93);
   }
 
   .arrow-prev {
@@ -582,7 +586,6 @@ const allReviews = mappedSanityReviews.length >= 4
     object-fit: cover;
     pointer-events: none;
     -webkit-user-drag: none;
-    user-drag: none;
   }
 
   /* Awatar z inicjałem (fallback dla dodanych opinii) */
@@ -1212,11 +1215,36 @@ const allReviews = mappedSanityReviews.length >= 4
     let lastDragTime = performance.now();
     let dragVelocity = 0;
     let inertiaVelocity = 0;
+    let pendingShift = 0;
     let isHorizontalDrag: boolean | null = null;
     let wheelTimeout: any = null;
 
     // Prędkość domyślna: pełny obieg w 40s
     const BASE_LOOP_SECONDS = 40;
+    const CARDS_PER_ARROW_CLICK = 2;
+
+    function getCardStepWidth() {
+      const firstCard = track1.querySelector('.review-card') as HTMLElement | null;
+      const cardWidth = firstCard ? firstCard.getBoundingClientRect().width : 380;
+      const trackStyle = window.getComputedStyle(track1);
+      const gap = parseFloat(trackStyle.columnGap || trackStyle.gap) || 24;
+      return cardWidth + gap;
+    }
+
+    const prevBtn = document.getElementById('testimonialsPrevBtn');
+    const nextBtn = document.getElementById('testimonialsNextBtn');
+
+    prevBtn?.addEventListener('click', () => {
+      updateTrackWidth();
+      inertiaVelocity = 0;
+      pendingShift += getCardStepWidth() * CARDS_PER_ARROW_CLICK;
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      updateTrackWidth();
+      inertiaVelocity = 0;
+      pendingShift -= getCardStepWidth() * CARDS_PER_ARROW_CLICK;
+    });
 
     // Wykrywanie hover tylko dla precyzyjnego wskaźnika (mysz)
     const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -1239,9 +1267,9 @@ const allReviews = mappedSanityReviews.length >= 4
       while (currentX <= -singleTrackWidth) currentX += singleTrackWidth;
     }
 
-    function applyTransform() {
+    const applyTransform = () => {
       sliderInner.style.transform = `translate3d(${currentX}px, 0, 0)`;
-    }
+    };
 
     // Touch na urządzeniach mobilnych
     sliderWrapper.addEventListener('touchstart', (e: TouchEvent) => {
@@ -1255,6 +1283,7 @@ const allReviews = mappedSanityReviews.length >= 4
       lastDragTime = performance.now();
       dragVelocity = 0;
       inertiaVelocity = 0;
+      pendingShift = 0;
     }, { passive: true });
 
     sliderWrapper.addEventListener('touchmove', (e: TouchEvent) => {
@@ -1321,6 +1350,7 @@ const allReviews = mappedSanityReviews.length >= 4
       lastDragTime = performance.now();
       dragVelocity = 0;
       inertiaVelocity = 0;
+      pendingShift = 0;
       sliderWrapper.classList.add('is-dragging');
     });
 
@@ -1356,6 +1386,7 @@ const allReviews = mappedSanityReviews.length >= 4
     sliderWrapper.addEventListener('wheel', (e: WheelEvent) => {
       if (e.shiftKey || Math.abs(e.deltaX) > 0) {
         e.preventDefault();
+        pendingShift = 0;
         const delta = Math.abs(e.deltaX) > 0 ? e.deltaX : e.deltaY;
         currentX -= delta * 1.15;
         normalizeCurrentX();
@@ -1376,7 +1407,17 @@ const allReviews = mappedSanityReviews.length >= 4
       lastFrameTime = now;
 
       if (!isDragging && !isWheeling) {
-        if (Math.abs(inertiaVelocity) > 20) {
+        if (Math.abs(pendingShift) > 0.5) {
+          const step = pendingShift * (1 - Math.exp(-8 * dt));
+          currentX += step;
+          pendingShift -= step;
+          if (Math.abs(pendingShift) <= 0.5) {
+            currentX += pendingShift;
+            pendingShift = 0;
+          }
+          normalizeCurrentX();
+          applyTransform();
+        } else if (Math.abs(inertiaVelocity) > 20) {
           currentX += inertiaVelocity * dt;
           inertiaVelocity *= Math.pow(0.08, dt);
           normalizeCurrentX();
@@ -1420,7 +1461,7 @@ const allReviews = mappedSanityReviews.length >= 4
     (modal as any)._modalBound = true;
 
     // Otwieranie modalu
-    function openModal() {
+    const openModal = () => {
       modal.classList.add('is-open');
       modal.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
@@ -1430,10 +1471,10 @@ const allReviews = mappedSanityReviews.length >= 4
         feedbackBox.className = 'form-feedback';
         feedbackBox.textContent = '';
       }
-    }
+    };
 
     // Zamykanie modalu
-    function closeModal() {
+    const closeModal = () => {
       modal.classList.remove('is-open');
       modal.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
@@ -1442,7 +1483,7 @@ const allReviews = mappedSanityReviews.length >= 4
         if (successView) successView.style.display = 'none';
         if (form) form.style.display = 'flex';
       }, 300);
-    }
+    };
 
     openBtn.addEventListener('click', openModal);
     if (closeBtn) closeBtn.addEventListener('click', closeModal);

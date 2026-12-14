@@ -178,11 +178,12 @@ import machinesImg from '../../assets/images/machines_to_work.jpg';
             src={machinesImg} 
             alt="Profesjonalny park maszynowy firmy Ogrody Relaks przygotowany do pracy" 
             format="webp" 
-            quality={70} 
-            width={540}
+            quality={82} 
+            width={1100}
             class="card-img card-4-img" 
             loading="lazy"
           />
+          <div class="card-4-img-gradient" aria-hidden="true"></div>
           <div class="image-badge">
             <span class="badge-icon">🚜</span>
             <span>Nowoczesne zaplecze techniczne</span>
@@ -316,10 +317,10 @@ import machinesImg from '../../assets/images/machines_to_work.jpg';
     box-sizing: border-box;
   }
 
-  /* Rozkład kart na komputerze */
+  /* Rozkład kart na komputerze: 3 równe kroki u góry + szeroka karta parku maszyn na dole */
   .card-1 { 
     grid-column: 1 / 2; 
-    grid-row: 1 / 3; 
+    grid-row: 1 / 2; 
     display: flex; 
     flex-direction: column; 
     justify-content: space-between; 
@@ -339,7 +340,7 @@ import machinesImg from '../../assets/images/machines_to_work.jpg';
     justify-content: space-between; 
   }
   .card-4 { 
-    grid-column: 2 / 4; 
+    grid-column: 1 / 4; 
     grid-row: 2 / 3; 
   }
 
@@ -351,15 +352,6 @@ import machinesImg from '../../assets/images/machines_to_work.jpg';
     border: 1px solid rgba(21, 60, 36, 0.08);
     box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.04);
     position: relative;
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
-                box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-                border-color 0.35s ease;
-  }
-
-  .card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 40px -12px rgba(21, 60, 36, 0.12);
-    border-color: rgba(134, 185, 66, 0.4);
   }
 
   .card-content {
@@ -446,15 +438,15 @@ import machinesImg from '../../assets/images/machines_to_work.jpg';
     border-radius: 16px;
   }
 
-  .card-1-image {
-    flex-grow: 1;
-    min-height: 280px;
-  }
-
+  .card-1-image,
   .card-2-image,
   .card-3-image {
-    height: 190px;
+    height: 200px;
     flex-shrink: 0;
+  }
+
+  .card-1-image .card-img {
+    object-position: center 72%;
   }
 
   .card-img {
@@ -462,11 +454,6 @@ import machinesImg from '../../assets/images/machines_to_work.jpg';
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .card:hover .card-img {
-    transform: scale(1.04);
   }
 
   .image-pill {
@@ -497,7 +484,7 @@ import machinesImg from '../../assets/images/machines_to_work.jpg';
 
   /* --- KARTA 4 (Zielony gradient, bento box dolny) --- */
   .dark-theme {
-    background: linear-gradient(135deg, #153c24 0%, #0d2617 100%);
+    background: linear-gradient(90deg, #153c24 0%, #102e1c 50%, #0d2617 100%);
     border: 1px solid rgba(134, 185, 66, 0.2);
     box-shadow: 0 16px 36px -10px rgba(13, 38, 23, 0.25);
     color: #ffffff;
@@ -505,19 +492,16 @@ import machinesImg from '../../assets/images/machines_to_work.jpg';
     flex-direction: row;
     align-items: stretch;
   }
-
-  .dark-theme:hover {
-    border-color: rgba(134, 185, 66, 0.5);
-    box-shadow: 0 24px 50px -12px rgba(13, 38, 23, 0.4);
-  }
-
+  
   .card-4-content {
-    padding: 38px 36px;
-    flex: 1.15;
+    padding: 40px 36px 40px 44px;
+    flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
     box-sizing: border-box;
+    position: relative;
+    z-index: 2;
   }
 
   .step-badge-dark {
@@ -634,39 +618,52 @@ import machinesImg from '../../assets/images/machines_to_work.jpg';
   }
 
   .card-4-image-wrap {
-    flex: 1;
+    flex: 0 0 50%;
     position: relative;
-    margin: 20px;
-    border-radius: 18px;
+    margin: 0;
+    border-radius: 0;
     overflow: hidden;
-    min-height: 280px;
-    background-color: #0b1f13;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    aspect-ratio: 4 / 3;
+    background-color: #0d2617;
   }
 
   .card-4-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center center;
+    display: block;
+  }
+
+  .card-4-img-gradient {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, #102e1c 0%, rgba(16, 46, 28, 0.55) 7%, rgba(16, 46, 28, 0) 17%),
+      linear-gradient(0deg, rgba(10, 31, 18, 0.45) 0%, rgba(10, 31, 18, 0) 24%);
+    pointer-events: none;
+    z-index: 1;
   }
 
   .image-badge {
     position: absolute;
-    bottom: 14px;
-    right: 14px;
+    bottom: 16px;
+    right: 16px;
+    z-index: 2;
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: rgba(13, 38, 23, 0.85);
+    background: rgba(13, 38, 23, 0.86);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     color: #ffffff;
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     font-weight: 600;
-    padding: 6px 12px;
+    padding: 7px 14px;
     border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(134, 185, 66, 0.3);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   }
 
   .badge-icon {
@@ -690,7 +687,7 @@ import machinesImg from '../../assets/images/machines_to_work.jpg';
       grid-row: auto; 
     }
     .card-3 { 
-      grid-column: 1 / 2; 
+      grid-column: 1 / 3; 
       grid-row: auto; 
     }
     .card-4 { 
@@ -698,11 +695,28 @@ import machinesImg from '../../assets/images/machines_to_work.jpg';
       grid-row: auto; 
     }
 
-    .card-1-image {
-      height: 220px;
-      flex-grow: 0;
+    .dark-theme {
+      flex-direction: column;
+      background: linear-gradient(180deg, #153c24 0%, #0e2919 100%);
     }
-    
+
+    .card-4-content {
+      padding: 32px 28px 24px;
+    }
+
+    .card-4-image-wrap {
+      flex: none;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+    }
+
+    .card-4-img-gradient {
+      background:
+        linear-gradient(180deg, #0e2919 0%, rgba(14, 41, 25, 0.45) 8%, rgba(14, 41, 25, 0) 20%),
+        linear-gradient(0deg, rgba(10, 31, 18, 0.45) 0%, rgba(10, 31, 18, 0) 24%);
+    }
+
+    .card-1-image,
     .card-2-image,
     .card-3-image {
       height: 220px;
@@ -767,6 +781,7 @@ import machinesImg from '../../assets/images/machines_to_work.jpg';
     /* Karta 4 na telefonie */
     .dark-theme {
       flex-direction: column;
+      background: linear-gradient(180deg, #153c24 0%, #0e2919 100%);
     }
 
     .card-4-content {
@@ -796,9 +811,10 @@ import machinesImg from '../../assets/images/machines_to_work.jpg';
     }
 
     .card-4-image-wrap {
-      margin: 0 16px 16px 16px;
-      height: 220px;
-      min-height: 220px;
+      margin: 0;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      height: auto;
     }
   }
 </style>

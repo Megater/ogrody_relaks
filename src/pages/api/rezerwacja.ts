@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { env } from 'cloudflare:workers';
 
 export const prerender = false;
 
@@ -94,15 +95,12 @@ export const POST: APIRoute = async (context) => {
     const DEFAULT_MAKE_WEBHOOK_URL =
       'https://hook.eu1.make.com/2v3w88yo8p7ucd29j3ys9o1fc57fwwx1';
 
-    const cfEnv =
-      (context.locals as any)?.runtime?.env ||
-      (context.locals as any)?.env ||
-      (context as any)?.env;
+    const nodeEnv = (globalThis as any).process?.env as Record<string, string | undefined> | undefined;
 
     const makeWebhookUrl =
-      cfEnv?.MAKE_WEBHOOK_URL ||
+      env?.MAKE_WEBHOOK_URL ||
       import.meta.env.MAKE_WEBHOOK_URL ||
-      (typeof process !== 'undefined' ? process.env?.MAKE_WEBHOOK_URL : undefined) ||
+      nodeEnv?.MAKE_WEBHOOK_URL ||
       DEFAULT_MAKE_WEBHOOK_URL;
 
     if (!makeWebhookUrl) {

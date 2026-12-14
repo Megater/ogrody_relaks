@@ -1,21 +1,19 @@
 import type { APIRoute } from 'astro';
+import { env } from 'cloudflare:workers';
 
 export const prerender = false;
 
-export const GET: APIRoute = async (context) => {
+export const GET: APIRoute = async () => {
   try {
     const DEFAULT_GAS_CALENDAR_URL =
       'https://script.google.com/macros/s/AKfycbz2Y5U1tRCn4FhbBZQ6yC3uGnRhsVrv0AknWMX6oGNzJKm-49CryizeY2T9a_UKAB3P2g/exec';
 
-    const cfEnv =
-      (context.locals as any)?.runtime?.env ||
-      (context.locals as any)?.env ||
-      (context as any)?.env;
+    const nodeEnv = (globalThis as any).process?.env as Record<string, string | undefined> | undefined;
 
     const gasCalendarUrl =
-      cfEnv?.GAS_CALENDAR_URL ||
+      env?.GAS_CALENDAR_URL ||
       import.meta.env.GAS_CALENDAR_URL ||
-      (typeof process !== 'undefined' ? process.env?.GAS_CALENDAR_URL : undefined) ||
+      nodeEnv?.GAS_CALENDAR_URL ||
       DEFAULT_GAS_CALENDAR_URL;
 
     // Jeśli zmienna nie jest jeszcze skonfigurowana, zwracamy pustą listę zajętych terminów

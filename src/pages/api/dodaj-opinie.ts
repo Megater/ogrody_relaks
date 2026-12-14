@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { env } from 'cloudflare:workers';
 import { createClient } from '@sanity/client';
 
 export const prerender = false;
@@ -103,29 +104,24 @@ export const POST: APIRoute = async (context) => {
           .slice(0, 10)
       : [];
 
-    // 3. Pobieranie zmiennych środowiskowych i tokena zapisu
-    // Na Cloudflare Pages / Workers zmienne z dashboardu są wstrzykiwane w context.locals.runtime.env
-    // Lokalnie lub w trybie Node odczytujemy z import.meta.env lub process.env
-    const cfEnv =
-      (context.locals as any)?.runtime?.env ||
-      (context.locals as any)?.env ||
-      (context as any)?.env;
+    // 3. Pobieranie zmiennych środowiskowych i tokena zapisu (Astro v6+ / Cloudflare Workers)
+    const nodeEnv = (globalThis as any).process?.env as Record<string, string | undefined> | undefined;
 
     const writeToken =
-      cfEnv?.SANITY_WRITE_TOKEN ||
+      env?.SANITY_WRITE_TOKEN ||
       import.meta.env.SANITY_WRITE_TOKEN ||
-      (typeof process !== 'undefined' ? process.env?.SANITY_WRITE_TOKEN : undefined);
+      nodeEnv?.SANITY_WRITE_TOKEN;
 
     const projectId =
-      cfEnv?.SANITY_PROJECT_ID ||
+      env?.SANITY_PROJECT_ID ||
       import.meta.env.SANITY_PROJECT_ID ||
-      (typeof process !== 'undefined' ? process.env?.SANITY_PROJECT_ID : undefined) ||
+      nodeEnv?.SANITY_PROJECT_ID ||
       '7ecsyg4k';
 
     const dataset =
-      cfEnv?.SANITY_DATASET ||
+      env?.SANITY_DATASET ||
       import.meta.env.SANITY_DATASET ||
-      (typeof process !== 'undefined' ? process.env?.SANITY_DATASET : undefined) ||
+      nodeEnv?.SANITY_DATASET ||
       'production';
 
     if (!writeToken) {
