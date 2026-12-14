@@ -23,28 +23,59 @@ const generatedOg = await getImage({
 
 const absoluteOgImage = new URL(ogImage || generatedOg.src, SITE_ORIGIN).href;
 
-const localBusinessSchema = {
+const structuredData = {
   '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
-  name: 'Ogrody Relaks',
-  description,
-  url: SITE_ORIGIN,
-  image: absoluteOgImage,
-  telephone: '+48535262302',
-  email: 'kamilogrody.kontakt@gmail.com',
-  priceRange: '$$',
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Pniewy',
-    addressRegion: 'mazowieckie',
-    addressCountry: 'PL',
-  },
-  areaServed: [
-    { '@type': 'Place', name: 'Pniewy' },
-    { '@type': 'Place', name: 'Tarczyn' },
-    { '@type': 'Place', name: 'Grójec' },
-    { '@type': 'Place', name: 'Piaseczno' },
-    { '@type': 'Place', name: 'Warszawa i okolice' },
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_ORIGIN}/#website`,
+      url: `${SITE_ORIGIN}/`,
+      name: 'Ogrody Relaks',
+      alternateName: ['Ogrody-Relaks', 'ogrody-relaks.pl'],
+      inLanguage: 'pl-PL',
+      publisher: {
+        '@id': `${SITE_ORIGIN}/#business`,
+      },
+    },
+    {
+      '@type': 'LocalBusiness',
+      '@id': `${SITE_ORIGIN}/#business`,
+      name: 'Ogrody Relaks',
+      alternateName: 'Ogrody-Relaks',
+      description,
+      url: `${SITE_ORIGIN}/`,
+      image: absoluteOgImage,
+      logo: `${SITE_ORIGIN}/favicon.png`,
+      telephone: '+48535262302',
+      email: 'kamilogrody.kontakt@gmail.com',
+      priceRange: '$$',
+      founder: {
+        '@type': 'Person',
+        name: 'Kamil Salmonowicz',
+      },
+      sameAs: [
+        'https://www.facebook.com/profile.php?id=61573718094641',
+      ],
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Pniewy',
+        addressRegion: 'mazowieckie',
+        addressCountry: 'PL',
+      },
+      areaServed: [
+        { '@type': 'Place', name: 'Pniewy' },
+        { '@type': 'Place', name: 'Tarczyn' },
+        { '@type': 'Place', name: 'Grójec' },
+        { '@type': 'Place', name: 'Piaseczno' },
+        { '@type': 'Place', name: 'Konstancin-Jeziorna' },
+        { '@type': 'Place', name: 'Nadarzyn' },
+        { '@type': 'Place', name: 'Raszyn' },
+        { '@type': 'Place', name: 'Belsk Duży' },
+        { '@type': 'Place', name: 'Chynów' },
+        { '@type': 'Place', name: 'Mogielnica' },
+        { '@type': 'Place', name: 'Warszawa i okolice' },
+      ],
+    },
   ],
 };
 ---
@@ -78,5 +109,5 @@ const localBusinessSchema = {
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={absoluteOgImage} />
 
-<!-- Dane strukturalne LocalBusiness (JSON-LD) -->
-<script type="application/ld+json" set:html={JSON.stringify(localBusinessSchema)} />
+<!-- Dane strukturalne WebSite + LocalBusiness (JSON-LD) -->
+<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
