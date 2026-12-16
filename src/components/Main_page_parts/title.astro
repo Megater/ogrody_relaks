@@ -11,20 +11,20 @@ const clientAvatars = [
   { initials: "AW", bg: "linear-gradient(135deg, #9d174d, #ec4899)", name: "Anna W." }
 ];
 
-// Responsywne warianty tła sekcji hero dla błyskawicznego LCP na mobile i desktopie
+// Responsywne warianty tła sekcji hero (pełna jakość natywna na desktopie + szybkie LCP na mobile)
 const mobileHeroBg = await getImage({
   src: main_photo,
   width: 1200,
   format: 'webp',
-  quality: 85
+  quality: 88
 });
 
 const desktopHeroBg = await getImage({
   src: main_photo,
-  width: 1200,
-  height: 900,
+  width: 2048,
+  height: 1536,
   format: 'webp',
-  quality: 60
+  quality: 88
 });
 ---
 
@@ -237,8 +237,7 @@ const desktopHeroBg = await getImage({
         object-fit: cover;
         object-position: center;
         z-index: 1;
-        filter: brightness(0.74) saturate(1.05);
-        transform: scale(1.02);
+        filter: brightness(0.8) contrast(1.04) saturate(1.1);
     }
 
     /* Przytulne warstwy nasycenia i winiety (Desktop: od prawej przezroczysty, od lewej pełny zielony) */

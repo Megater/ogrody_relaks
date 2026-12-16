@@ -188,14 +188,83 @@ const {
                 });
             };
 
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', setupNavbarScroll);
-            } else {
+            const normalizePathname = (pathname: string) =>
+                pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+
+            const scrollToHashTarget = (hash: string) => {
+                const targetId = decodeURIComponent(hash.replace(/^#/, ''));
+                if (!targetId) return false;
+                if (targetId === 'start') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    return true;
+                }
+                const targetEl = document.getElementById(targetId);
+                if (!targetEl) return false;
+                targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return true;
+            };
+
+            const cleanCurrentHash = () => {
+                if (window.location.hash) {
+                    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+                }
+            };
+
+            const setupCleanHashNavigation = () => {
+                // Jeśli użytkownik przyszedł z podstrony (np. /uslugi -> /#rezerwacja), przewiń i wyczyść # z adresu
+                if (window.location.hash && scrollToHashTarget(window.location.hash)) {
+                    cleanCurrentHash();
+                }
+
+                if ((document as any)._cleanHashNavBound) return;
+                (document as any)._cleanHashNavBound = true;
+
+                document.addEventListener('click', (e) => {
+                    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+                        return;
+                    }
+                    const target = e.target as HTMLElement | null;
+                    const link = target?.closest('a[href*="#"]') as HTMLAnchorElement | null;
+                    if (!link || link.target === '_blank') return;
+
+                    const rawHref = link.getAttribute('href') || '';
+                    if (rawHref === '#') return;
+
+                    let url: URL;
+                    try {
+                        url = new URL(link.href, window.location.origin);
+                    } catch {
+                        return;
+                    }
+
+                    if (
+                        url.origin !== window.location.origin ||
+                        !url.hash ||
+                        normalizePathname(url.pathname) !== normalizePathname(window.location.pathname)
+                    ) {
+                        return;
+                    }
+
+                    if (scrollToHashTarget(url.hash)) {
+                        e.preventDefault();
+                        cleanCurrentHash();
+                    }
+                });
+            };
+
+            const initLayoutScripts = () => {
                 setupNavbarScroll();
+                setupCleanHashNavigation();
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initLayoutScripts);
+            } else {
+                initLayoutScripts();
             }
 
             // Obsługa Astro View Transitions (jeśli zostaną użyte)
-            document.addEventListener('astro:page-load', setupNavbarScroll);
+            document.addEventListener('astro:page-load', initLayoutScripts);
         </script>
     </body>
 </html>
