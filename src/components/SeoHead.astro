@@ -22,61 +22,66 @@ const generatedOg = await getImage({
 });
 
 const absoluteOgImage = new URL(ogImage || generatedOg.src, SITE_ORIGIN).href;
+const isHomePage = Astro.url.pathname === '/' || Astro.url.pathname === '';
+
+const localBusinessNode = {
+  '@type': 'LocalBusiness',
+  '@id': `${SITE_ORIGIN}/#business`,
+  name: 'Ogrody Relaks',
+  alternateName: 'Ogrody-Relaks',
+  description,
+  url: `${SITE_ORIGIN}/`,
+  image: absoluteOgImage,
+  logo: `${SITE_ORIGIN}/favicon.png`,
+  telephone: '+48535262302',
+  email: 'kamilogrody.kontakt@gmail.com',
+  priceRange: '$$',
+  founder: {
+    '@type': 'Person',
+    name: 'Kamil Salmonowicz',
+  },
+  sameAs: [
+    'https://www.facebook.com/profile.php?id=61573718094641',
+  ],
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Pniewy',
+    addressRegion: 'mazowieckie',
+    addressCountry: 'PL',
+  },
+  areaServed: [
+    { '@type': 'Place', name: 'Pniewy' },
+    { '@type': 'Place', name: 'Tarczyn' },
+    { '@type': 'Place', name: 'Grójec' },
+    { '@type': 'Place', name: 'Piaseczno' },
+    { '@type': 'Place', name: 'Konstancin-Jeziorna' },
+    { '@type': 'Place', name: 'Nadarzyn' },
+    { '@type': 'Place', name: 'Raszyn' },
+    { '@type': 'Place', name: 'Belsk Duży' },
+    { '@type': 'Place', name: 'Chynów' },
+    { '@type': 'Place', name: 'Mogielnica' },
+    { '@type': 'Place', name: 'Warszawa i okolice' },
+  ],
+};
 
 const structuredData = {
   '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebSite',
-      '@id': `${SITE_ORIGIN}/#website`,
-      url: `${SITE_ORIGIN}/`,
-      name: 'Ogrody Relaks',
-      alternateName: ['Ogrody-Relaks', 'ogrody-relaks.pl'],
-      inLanguage: 'pl-PL',
-      publisher: {
-        '@id': `${SITE_ORIGIN}/#business`,
-      },
-    },
-    {
-      '@type': 'LocalBusiness',
-      '@id': `${SITE_ORIGIN}/#business`,
-      name: 'Ogrody Relaks',
-      alternateName: 'Ogrody-Relaks',
-      description,
-      url: `${SITE_ORIGIN}/`,
-      image: absoluteOgImage,
-      logo: `${SITE_ORIGIN}/favicon.png`,
-      telephone: '+48535262302',
-      email: 'kamilogrody.kontakt@gmail.com',
-      priceRange: '$$',
-      founder: {
-        '@type': 'Person',
-        name: 'Kamil Salmonowicz',
-      },
-      sameAs: [
-        'https://www.facebook.com/profile.php?id=61573718094641',
-      ],
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'Pniewy',
-        addressRegion: 'mazowieckie',
-        addressCountry: 'PL',
-      },
-      areaServed: [
-        { '@type': 'Place', name: 'Pniewy' },
-        { '@type': 'Place', name: 'Tarczyn' },
-        { '@type': 'Place', name: 'Grójec' },
-        { '@type': 'Place', name: 'Piaseczno' },
-        { '@type': 'Place', name: 'Konstancin-Jeziorna' },
-        { '@type': 'Place', name: 'Nadarzyn' },
-        { '@type': 'Place', name: 'Raszyn' },
-        { '@type': 'Place', name: 'Belsk Duży' },
-        { '@type': 'Place', name: 'Chynów' },
-        { '@type': 'Place', name: 'Mogielnica' },
-        { '@type': 'Place', name: 'Warszawa i okolice' },
-      ],
-    },
-  ],
+  '@graph': isHomePage
+    ? [
+        {
+          '@type': 'WebSite',
+          '@id': `${SITE_ORIGIN}/#website`,
+          url: `${SITE_ORIGIN}/`,
+          name: 'Ogrody Relaks',
+          alternateName: 'Ogrody-Relaks',
+          inLanguage: 'pl-PL',
+          publisher: {
+            '@id': `${SITE_ORIGIN}/#business`,
+          },
+        },
+        localBusinessNode,
+      ]
+    : [localBusinessNode],
 };
 ---
 
@@ -89,6 +94,7 @@ const structuredData = {
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta name="robots" content="index, follow" />
+<meta name="application-name" content="Ogrody Relaks" />
 <meta name="theme-color" content="#0c2b20" />
 <link rel="canonical" href={canonicalUrl} />
 
